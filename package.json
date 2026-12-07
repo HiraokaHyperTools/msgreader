@@ -31,7 +31,7 @@
     "typescript": "^5.7.2"
   },
   "resolutions": {
-    "minimatch": "11.0.7",
+    "minimatch": "11.0.8",
     "glob": "14.0.6"
   },
   "dependencies": {
