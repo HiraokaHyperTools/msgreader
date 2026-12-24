@@ -1818,6 +1818,15 @@ export default class MsgReader {
     this.importPropertiesFromFile(parserConfig, propertiesDs, fields);
   }
 
+  private fieldsInnerMsgProperties(parserConfig: ParsingConfig, documentProperty: CFileSet, fields: FieldsData): void {
+    // The header of an embedded message is 24 bytes long.
+    // See: [MS-OXMSG]: Outlook Item (.msg) File Format, 2.4.1.2 Embedded Message object Storage
+    const propertiesBinary: Uint8Array = documentProperty.provider();
+    const propertiesDs = new DataStream(propertiesBinary, 24, DataStream.LITTLE_ENDIAN);
+
+    this.importPropertiesFromFile(parserConfig, propertiesDs, fields);
+  }
+
   private fieldsDataDir(parserConfig: ParsingConfig, dirProperty: CFolder, rootFolder: CFolder, fields: FieldsData, subClass?: string) {
     for (let subFolder of dirProperty.subFolders()) {
       this.fieldsDataDirInner(parserConfig, subFolder, rootFolder, fields);
@@ -1829,8 +1838,11 @@ export default class MsgReader {
         this.fieldsDataDocument(parserConfig, fileSet, fields);
       }
       else if (fileSet.name === "__properties_version1.0") {
-        if (subClass === "recip" || subClass === "attachment" || subClass === "sub") {
+        if (subClass === "recip" || subClass === "attachment") {
           this.fieldsRecipAndAttachmentProperties(parserConfig, fileSet, fields);
+        }
+        else if (subClass === "sub") {
+          this.fieldsInnerMsgProperties(parserConfig, fileSet, fields);
         }
         else if (subClass === "root") {
           this.fieldsRootProperties(parserConfig, fileSet, fields);
