@@ -19,7 +19,7 @@ Links: [_typedoc documentation_](https://hiraokahypertools.github.io/msgreader/t
 
 ```javascript
 import fs from 'fs'
-import MsgReader from '@kenjiuno/msgreader'
+import { MsgReader } from '@kenjiuno/msgreader'
 
 const msgFileBuffer = fs.readFileSync('./data/test.msg')
 const testMsg = new MsgReader(msgFileBuffer)
