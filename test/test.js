@@ -171,6 +171,16 @@ describe('MsgReader', function () {
       )
     );
 
+    it('rawProps of inner msg do not include the header of property stream', function () {
+      const testMsg = new MsgReader(fs.readFileSync('test/msgInMsg.msg'));
+      testMsg.parserConfig = { includeRawProps: true };
+      const { rawProps } = testMsg.getFileData().attachments[0].innerMsgContentFields;
+      assert.deepStrictEqual(
+        rawProps.filter(it => it.propertyTag.startsWith('0000')),
+        []
+      );
+    });
+
     it('testMsgAttachment0 === testMsgAttachments0',
       () => runAsync(
         async ({ testMsgAttachment0, testMsgAttachments0 }) => {

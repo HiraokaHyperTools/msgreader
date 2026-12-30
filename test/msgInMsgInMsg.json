@@ -60,7 +60,13 @@
     "conversationTopic": "I have attachments!",
     "normalizedSubject": "I have attachments!",
     "body": "I have attachments!\r\n",
-    "inetAcctName": "xmailuser@xmailserver.test"
+    "inetAcctName": "xmailuser@xmailserver.test",
+    "creationTime": "Thu, 10 Sep 2020 10:21:42 GMT",
+    "lastModificationTime": "Thu, 10 Sep 2020 10:21:42 GMT",
+    "messageDeliveryTime": "Thu, 10 Sep 2020 10:18:08 GMT",
+    "messageFlags": 25,
+    "internetCodepage": 50220,
+    "messageLocaleId": 1041
    },
    "innerMsgContent": true,
    "folderId": 38,
