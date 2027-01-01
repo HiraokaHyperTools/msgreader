@@ -1007,6 +1007,78 @@ describe('DataStream', function () {
 });
 
 
+describe('AppointmentRecurParser', function () {
+  const DataStream = require('../lib/DataStream').default;
+  const { parse, OverrideFlags } = require('../lib/AppointmentRecurParser');
+
+  const u16 = value => [value & 255, (value >> 8) & 255];
+  const u32 = value => [...u16(value), ...u16(value >>> 16)];
+
+  // A daily recurrence having one exception without subject and location
+  const parseException = (overrideFlags, values) => parse(
+    new DataStream(
+      new Uint8Array([
+        ...u16(0x3004), ...u16(0x3004), // ReaderVersion, WriterVersion
+        ...u16(0x200a), ...u16(0), ...u16(0), // RecurFrequency, PatternType, CalendarType
+        ...u32(0), ...u32(1440), ...u32(0), // FirstDateTime, Period, SlidingFlag
+        ...u32(0x2023), ...u32(10), ...u32(0), // EndType, OccurrenceCount, FirstDOW
+        ...u32(1), ...u32(221961600), // DeletedInstanceDates
+        ...u32(1), ...u32(221961600), // ModifiedInstanceDates
+        ...u32(221961600), ...u32(0x5ae980df), // StartDate, EndDate
+        ...u32(0x3006), ...u32(0x3009), // ReaderVersion2, WriterVersion2
+        ...u32(720), ...u32(780), // StartTimeOffset, EndTimeOffset
+        ...u16(1), // ExceptionCount
+        ...u32(221962320), ...u32(221962380), ...u32(221962320), // StartDateTime, EndDateTime, OriginalStartDate
+        ...u16(overrideFlags), ...values.flatMap(u32),
+        ...u32(0), // ReservedBlock1Size
+        ...u32(4), ...u32(0), // ChangeHighlight
+        ...u32(0), // ReservedBlockEE1Size
+        ...u32(0), // ReservedBlock2Size
+      ]),
+      0,
+      DataStream.LITTLE_ENDIAN
+    ),
+    undefined
+  ).exceptionInfo[0];
+
+  const base = {
+    startDateTime: 221962320,
+    endDateTime: 221962380,
+    originalStartTime: 221962320,
+    changeHighlight: 0,
+  };
+
+  it('keeps overridden values of zero', function () {
+    const overrideFlags = OverrideFlags.ARO_MEETINGTYPE
+      | OverrideFlags.ARO_REMINDERDELTA
+      | OverrideFlags.ARO_REMINDER
+      | OverrideFlags.ARO_BUSYSTATUS
+      | OverrideFlags.ARO_ATTACHMENT
+      | OverrideFlags.ARO_SUBTYPE
+      | OverrideFlags.ARO_APPTCOLOR;
+    assert.deepStrictEqual(
+      parseException(overrideFlags, [0, 0, 0, 0, 0, 0, 0]),
+      {
+        ...base,
+        overrideFlags,
+        meetingType: 0,
+        reminderDelta: 0,
+        reminderSet: 0,
+        busyStatus: 0,
+        attachment: 0,
+        subType: 0,
+        appointmentColor: 0,
+      }
+    );
+  });
+  it('omits values that are not overridden', function () {
+    assert.deepStrictEqual(
+      parseException(0, []),
+      { ...base, overrideFlags: 0 }
+    );
+  });
+});
+
 describe('msftUuidStringify', function () {
   const { msftUuidStringify } = require('../lib/utils');
 
