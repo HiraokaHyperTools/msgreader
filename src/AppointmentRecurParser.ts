@@ -831,14 +831,14 @@ export function parse(ds: DataStream, ansiEncoding: string): AppointmentRecur {
         overrideFlags: overrideFlags,
       },
       subject ? { subject } : {},
-      meetingType ? { meetingType } : {},
-      reminderDelta ? { reminderDelta } : {},
-      reminderSet ? { reminderSet } : {},
+      meetingType !== undefined ? { meetingType } : {},
+      reminderDelta !== undefined ? { reminderDelta } : {},
+      reminderSet !== undefined ? { reminderSet } : {},
       location ? { location } : {},
-      busyStatus ? { busyStatus } : {},
-      attachment ? { attachment } : {},
-      subType ? { subType } : {},
-      appointmentColor ? { appointmentColor } : {}
+      busyStatus !== undefined ? { busyStatus } : {},
+      attachment !== undefined ? { attachment } : {},
+      subType !== undefined ? { subType } : {},
+      appointmentColor !== undefined ? { appointmentColor } : {}
     ));
   }
 
